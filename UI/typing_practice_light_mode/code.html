@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TypeLearn - Active Typing State</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#f9f9ff",
+                        "surface-dim": "#cfdaf2",
+                        "surface-bright": "#f9f9ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f0f3ff",
+                        "surface-container": "#e9efff",
+                        "surface-container-high": "#e1e8fa",
+                        "surface-container-highest": "#dbe3f5",
+                        "on-surface": "#171c26",
+                        "on-surface-variant": "#414754",
+                        "outline": "#717785",
+                        "outline-variant": "#c1c6d6",
+                        "inverse-surface": "#2c313b",
+                        "inverse-on-surface": "#eef0fb",
+                        "primary": "#006a60",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#14b8a6",
+                        "on-primary-container": "#00201d",
+                        "secondary": "#4a635f",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#cce8e2",
+                        "on-secondary-container": "#05201c",
+                        "tertiary": "#46617a",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#cce5ff",
+                        "on-tertiary-container": "#001e31",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#410002",
+                        "background": "#f9f9ff",
+                        "on-background": "#171c26",
+                        "surface-tint": "#006a60"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "none": "0px",
+                        "sm": "0.125rem",
+                        "md": "0.375rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem"
+                    },
+                    "spacing": {
+                        "section-margin": "64px",
+                        "line-height-typing": "1.5em",
+                        "element-gap": "16px",
+                        "container-padding": "40px"
+                    },
+                    "fontFamily": {
+                        "ui-body": ["Hanken Grotesk", "sans-serif"],
+                        "display-typing-mobile": ["JetBrains Mono", "monospace"],
+                        "display-typing": ["JetBrains Mono", "monospace"],
+                        "ui-header": ["Hanken Grotesk", "sans-serif"],
+                        "ui-label-caps": ["Hanken Grotesk", "sans-serif"],
+                        "mono-stats": ["JetBrains Mono", "monospace"]
+                    },
+                    "fontSize": {
+                        "ui-body": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-typing-mobile": ["24px", { "lineHeight": "36px", "fontWeight": "500" }],
+                        "display-typing": ["32px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+                        "ui-header": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "ui-label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "mono-stats": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .caret-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c6d6;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #717785;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-ui-body antialiased overflow-hidden selection:bg-primary-container/30 selection:text-primary">
+<!-- macOS Traffic Lights (Simulated) -->
+<div class="fixed top-0 left-0 z-50 p-4 flex gap-2 w-full max-w-[240px] pl-6 h-16 items-center pointer-events-none">
+<div class="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E]"></div>
+<div class="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]"></div>
+<div class="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29]"></div>
+</div>
+<!-- SideNavBar -->
+<nav class="bg-surface-container h-full w-[240px] fixed left-0 top-0 bg-surface-container/70 backdrop-blur-xl shadow-sm flex flex-col py-container-padding px-6 pt-20 z-40 border-r border-outline-variant/50">
+<div class="mb-10 flex flex-col items-start gap-2 mt-4">
+<h1 class="font-display-typing text-display-typing text-primary">TypeLearn</h1>
+<span class="text-on-surface-variant font-ui-label-caps text-ui-label-caps uppercase tracking-wider">Flow State Active</span>
+</div>
+<div class="flex flex-col gap-2 flex-grow">
+<!-- Active Tab -->
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary-container/10 text-primary font-bold border-r-2 border-primary group hover:bg-primary-container/20 transition-colors active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">keyboard</span>
+<span class="font-ui-body text-ui-body">Typing Practice</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant font-medium group hover:bg-surface-container-high transition-colors active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-ui-body text-ui-body">Dictionary</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant font-medium group hover:bg-surface-container-high transition-colors active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-ui-body text-ui-body">Statistics</span>
+</a>
+</div>
+<div class="mt-auto">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant font-medium group hover:bg-surface-container-high transition-colors active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-ui-body text-ui-body">Settings</span>
+</a>
+<div class="mt-6 flex items-center gap-3 px-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-outline-variant/50">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">person</span>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-[240px] h-screen flex flex-col relative">
+<!-- TopAppBar -->
+<header class="bg-transparent docked full-width top-0 h-16 bg-surface/80 backdrop-blur-md flat no shadows transition-all duration-300 flex justify-between items-center px-10 max-w-[800px] mx-auto w-full z-30">
+<div class="flex items-center gap-6">
+<!-- Dropdown simulated -->
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-opacity font-ui-label-caps text-ui-label-caps bg-surface-container px-3 py-1.5 rounded-full border border-outline-variant/50 hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-[16px]">language</span>
+                    CET-4 (English)
+                    <span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex gap-4 items-center">
+<div class="flex items-center gap-2 bg-surface-container px-4 py-1.5 rounded-full border border-outline-variant/50">
+<span class="font-ui-label-caps text-ui-label-caps text-on-surface-variant">WORDS:</span>
+<span class="font-mono-stats text-mono-stats text-on-surface font-semibold">12 / 50</span>
+</div>
+<div class="flex items-center gap-2 bg-primary-container/10 px-4 py-1.5 rounded-full border border-primary/20">
+<span class="material-symbols-outlined text-primary text-[16px]">timer</span>
+<span class="font-mono-stats text-mono-stats text-primary font-bold">72 WPM</span>
+</div>
+</div>
+</div>
+</header>
+<!-- TypingBoardContainer -->
+<div class="flex-grow flex flex-col items-center justify-center px-10 max-w-[800px] mx-auto w-full relative">
+<!-- Ambient Glow for focus -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
+<div class="w-96 h-96 bg-primary rounded-full blur-[120px]"></div>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-12 w-full">
+<!-- WordDisplay -->
+<div class="flex flex-col items-center gap-2 text-center">
+<div class="text-[80px] font-medium leading-none text-on-surface tracking-tight" style="font-family: system-ui, -apple-system, sans-serif;">
+                        苹果
+                    </div>
+<div class="font-mono-stats text-mono-stats text-on-surface-variant/80 text-xl tracking-widest bg-surface-container py-1 px-4 rounded-full border border-outline-variant/30 font-medium">
+                        [ˈæp.əl]
+                    </div>
+</div>
+<!-- TypingInputIndicator -->
+<div class="font-display-typing text-display-typing flex items-center justify-center relative mt-8">
+<!-- Typed & Correct -->
+<span class="text-primary tracking-[0.1em] font-semibold">ap</span>
+<!-- Current Position & Incorrect -->
+<div class="relative flex items-center">
+<span class="text-error tracking-[0.1em] border-b-2 border-error pb-1 shake relative z-10 font-semibold">p</span>
+<!-- Caret -->
+<div class="absolute -left-[1px] h-10 w-[3px] bg-primary rounded-full caret-blink shadow-[0_0_8px_rgba(0,106,96,0.3)] z-20 top-1/2 -translate-y-1/2"></div>
+</div>
+<!-- Untyped -->
+<span class="text-on-surface-variant/40 tracking-[0.1em] font-medium">le</span>
+</div>
+<!-- Invisible input for actual focus -->
+<input aria-hidden="true" autofocus="" class="absolute opacity-0 pointer-events-none" type="text" value="app"/>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-transparent fixed bottom-0 left-[240px] w-[calc(100%-240px)] no-border flat flex justify-center items-center py-6 z-30">
+<div class="flex items-center gap-6 opacity-70 hover:opacity-100 transition-opacity">
+<div class="font-mono-stats text-mono-stats text-on-surface-variant hover:text-on-surface flex items-center gap-2">
+<span class="px-2 py-0.5 border border-outline-variant/50 rounded text-xs bg-surface-container">Press [Enter] to skip word</span>
+</div>
+<div class="w-1 h-1 rounded-full bg-outline-variant"></div>
+<a class="font-mono-stats text-mono-stats text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 font-medium" href="#">
+                    Shortcut Guide
+                    <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+</footer>
+</main>
+<script>
+        // Minimal interaction logic
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') {
+                const shakeEl = document.querySelector('.shake');
+                if(shakeEl) {
+                    shakeEl.classList.remove('shake');
+                    void shakeEl.offsetWidth; // trigger reflow
+                    shakeEl.classList.add('shake');
+                }
+            }
+        });
+    </script>
+</body></html>
